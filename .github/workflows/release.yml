@@ -46,3 +46,10 @@ jobs:
           files: dist/epfix-darwin-arm64
           body_path: release-notes.md
           generate_release_notes: false
+
+      - name: Bump Homebrew tap
+        env:
+          GH_TOKEN: ${{ secrets.HOMEBREW_TAP_TOKEN }}
+        run: |
+          gh workflow run bump.yml --repo ernilambar/homebrew-tap \
+            -f formula=epfix -f version="${GITHUB_REF_NAME#v}"
