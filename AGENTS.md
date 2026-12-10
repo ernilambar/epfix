@@ -40,9 +40,10 @@ go test -run TestShowFolderRename -v ./...  # focused: TV season folder moves
 `.github/workflows/lint.yml` runs the same format/vet/test checks on
 `ubuntu-latest` for `main` and pull requests, and cross-builds darwin/arm64.
 Case-spelling subtests skip on case-sensitive filesystems; run the full suite
-locally on APFS, or trigger the manual (`workflow_dispatch`) macOS job. `.github/workflows/release.yml` publishes a single
-raw binary, `epfix-darwin-arm64` (`main.version` stamped from the tag, minimum
-macOS 15.0), for a `v*` tag. macOS 15 on Apple silicon is the only supported
+locally on APFS, or trigger the manual (`workflow_dispatch`) macOS job.
+`.github/workflows/release.yml` publishes a single raw binary,
+`epfix-darwin-arm64` (`main.version` stamped from the tag, minimum macOS 15.0),
+for a `v*` tag, only after the full test suite passes on `macos-latest`. macOS 15 on Apple silicon is the only supported
 platform: do not add an amd64 build. The release body is only the GitHub compare
 URL to the previous tag; do not add release-note text. Packaging and
 distribution are handled outside this repository: no formula or packaging
