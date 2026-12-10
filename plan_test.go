@@ -783,6 +783,18 @@ func seedEpisodeDir(t *testing.T, extra ...string) string {
 	return dir
 }
 
+// caseInsensitiveFS reports whether the temp filesystem resolves a name
+// spelled in a different case, which the case-spelling tests depend on.
+func caseInsensitiveFS(t *testing.T) bool {
+	t.Helper()
+	dir := t.TempDir()
+	if err := os.WriteFile(filepath.Join(dir, "Probe"), nil, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	_, err := os.Stat(filepath.Join(dir, "probe"))
+	return err == nil
+}
+
 // TestInputScope covers path arguments: a file argument plans only that file
 // and the sidecars it owns, overlapping targets plan once, and non-video or
 // missing files abort the invocation. Renames are verified through the real
@@ -902,6 +914,9 @@ func TestInputScope(t *testing.T) {
 	})
 
 	t.Run("case-insensitive file argument", func(t *testing.T) {
+		if !caseInsensitiveFS(t) {
+			t.Skip("needs a case-insensitive filesystem")
+		}
 		dir := seed(t)
 		renames, _, code := planLines(t, []string{filepath.Join(dir, "show.s01e01.mkv")})
 		if code != 0 {
@@ -1133,6 +1148,7 @@ func TestInputScope(t *testing.T) {
 	// Regression: case-variant and symlinked spellings of one directory used
 	// to plan it twice, so --apply moved the first copy and then failed.
 	t.Run("same directory through case and symlink spellings", func(t *testing.T) {
+		caseInsensitive := caseInsensitiveFS(t)
 		for _, args := range [][]string{
 			{"--apply", "sub", "SUB"},
 			{"--apply", "sub", "link"},
@@ -1140,6 +1156,9 @@ func TestInputScope(t *testing.T) {
 			{"--apply", "sub/Show.S01E01.mkv", "SUB/show.s01e01.mkv"},
 		} {
 			t.Run(strings.Join(args, " "), func(t *testing.T) {
+				if !caseInsensitive && strings.Contains(strings.Join(args, " "), "SUB") {
+					t.Skip("needs a case-insensitive filesystem")
+				}
 				chdirTemp(t)
 				writeFile(t, "sub", s01)
 				if err := os.Symlink("sub", "link"); err != nil {
