@@ -44,8 +44,9 @@ locally on APFS, or trigger the manual (`workflow_dispatch`) macOS job.
 `.github/workflows/release.yml` publishes a single raw binary,
 `epfix-darwin-arm64` (`main.version` stamped from the tag, minimum macOS 15.0),
 for a `v*` tag, only after the full test suite passes on `macos-latest`. macOS 15 on Apple silicon is the only supported
-platform: do not add an amd64 build. The release body is only the GitHub compare
-URL to the previous tag; do not add release-note text. Packaging and
+platform: do not add an amd64 build. The release body is the released version's
+`CHANGELOG.md` notes followed by a `**Full Changelog**` compare link to the
+previous tag; do not add other release-note text. Packaging and
 distribution are handled outside this repository: no formula or packaging
 config belongs here; `README.md` and `docs/install.md` document installation
 only.

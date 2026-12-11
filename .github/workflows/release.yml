@@ -37,6 +37,11 @@ jobs:
         with:
           go-version-file: go.mod
 
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
       - name: Build darwin/arm64
         env:
           GOOS: darwin
@@ -48,21 +53,23 @@ jobs:
 
       - name: Write release notes
         run: |
+          version="${GITHUB_REF_NAME#v}"
+          notes="$(npx --yes @nilambar/flatlog@3.0.0 get-release-notes "$version")"
+          [ -n "$notes" ] || { echo "no notes for $version" >&2; exit 1; }
           previous="$(git describe --tags --abbrev=0 --match 'v*' "${GITHUB_REF_NAME}^" 2>/dev/null || true)"
-          if [ -n "$previous" ]; then
-            printf 'https://github.com/%s/compare/%s...%s\n' \
-              "$GITHUB_REPOSITORY" "$previous" "$GITHUB_REF_NAME" > release-notes.md
-          else
-            printf 'https://github.com/%s/commits/%s\n' \
-              "$GITHUB_REPOSITORY" "$GITHUB_REF_NAME" > release-notes.md
-          fi
+          {
+            printf '%s\n' "$notes"
+            if [ -n "$previous" ] && [ "$previous" != "$GITHUB_REF_NAME" ]; then
+              printf '\n**Full Changelog**: %s/%s/compare/%s...%s\n' \
+                "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$previous" "$GITHUB_REF_NAME"
+            fi
+          } > "$RUNNER_TEMP/release-notes.md"
 
       - name: Attach binary to GitHub Release
         uses: softprops/action-gh-release@v2
         with:
           files: dist/epfix-darwin-arm64
-          body_path: release-notes.md
-          generate_release_notes: false
+          body_path: ${{ runner.temp }}/release-notes.md
 
       - name: Bump Homebrew tap
         env:
