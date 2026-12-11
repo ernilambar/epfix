@@ -48,8 +48,8 @@ platform: do not add an amd64 build. The release body is the released version's
 `CHANGELOG.md` notes followed by a `**Full Changelog**` compare link to the
 previous tag; do not add other release-note text. Packaging and
 distribution are handled outside this repository: no formula or packaging
-config belongs here; `README.md` and `docs/install.md` document installation
-only.
+config belongs here; `README.md` and `CONTRIBUTING.md` document installation
+and development only.
 
 ## Releasing
 
