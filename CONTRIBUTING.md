@@ -45,5 +45,5 @@ plus a darwin/arm64 cross-build.
 
 `main.version` is stamped from the git tag; never hard-code a version. A release
 adds an entry to `CHANGELOG.md` (validated with
-`npx @nilambar/flatlog validate`) and pushes a `vX.Y.Z` tag. Packaging and
+`npx @nilambar/flatlog@3.2.0 validate`) and pushes a `vX.Y.Z` tag. Packaging and
 distribution live outside this repository.

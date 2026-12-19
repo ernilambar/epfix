@@ -58,7 +58,7 @@ git tag supplies the release version (`-X main.version=${GITHUB_REF_NAME#v}` in
 `release.yml`). Cutting a release touches two files:
 
 1. `CHANGELOG.md` — add `## X.Y.Z - YYYY-MM-DD` plus bullets at the top,
-   validate with `npx @nilambar/flatlog validate`.
+  validate with `npx @nilambar/flatlog@3.2.0 validate`.
 2. The tag — a `vX.Y.Z` tag builds and publishes `epfix-darwin-arm64`.
 
 The user commits, tags, and pushes. Never run `git commit`, `git tag`, or
