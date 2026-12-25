@@ -2,13 +2,14 @@ package main
 
 import (
 	"errors"
-	"flag"
 	"fmt"
 	"io"
 	"os"
 	"path/filepath"
 	"strings"
 	"time"
+
+	"github.com/spf13/pflag"
 )
 
 // version is set at build time via -ldflags "-X main.version=...".
@@ -71,54 +72,30 @@ func run(args []string, stdout, stderr io.Writer) int {
 
 func parseOptions(args []string) (options, error) {
 	opt := options{maxYear: time.Now().Year() + 1}
-	fs := flag.NewFlagSet("epfix", flag.ContinueOnError)
+	fs := pflag.NewFlagSet("epfix", pflag.ContinueOnError)
 	fs.SetOutput(io.Discard)
 
-	season := 0
-	fs.BoolVar(&opt.apply, "apply", false, "")
-	fs.BoolVar(&opt.apply, "a", false, "")
-	fs.BoolVar(&opt.movies, "movies", false, "")
-	fs.BoolVar(&opt.movies, "m", false, "")
-	fs.StringVar(&opt.title, "title", "", "")
-	fs.StringVar(&opt.title, "t", "", "")
-	fs.IntVar(&season, "season", 0, "")
-	fs.IntVar(&season, "s", 0, "")
-	fs.BoolVar(&opt.version, "version", false, "")
-	fs.BoolVar(&opt.version, "V", false, "")
-	fs.BoolVar(&opt.help, "help", false, "")
-	fs.BoolVar(&opt.help, "h", false, "")
+	fs.BoolVarP(&opt.apply, "apply", "a", false, "")
+	fs.BoolVarP(&opt.movies, "movies", "m", false, "")
+	fs.StringVarP(&opt.title, "title", "t", "", "")
+	fs.IntVarP(&opt.season, "season", "s", 0, "")
+	fs.BoolVarP(&opt.version, "version", "V", false, "")
+	fs.BoolVarP(&opt.help, "help", "h", false, "")
 
-	// Flags may follow paths. A bare "--" ends flag parsing for good, so
-	// everything after it is a path, even "-a".
-	rest := args
-	for {
-		if err := fs.Parse(rest); err != nil {
-			return opt, err
-		}
-		if n := len(rest) - fs.NArg(); n > 0 && rest[n-1] == "--" {
-			opt.paths = append(opt.paths, fs.Args()...)
-			break
-		}
-		if fs.NArg() == 0 {
-			break
-		}
-		opt.paths = append(opt.paths, fs.Arg(0))
-		rest = fs.Args()[1:]
+	// pflag parses flags interspersed with paths, clusters shorthand flags
+	// (-am), and stops at a bare "--", keeping everything after it as a path.
+	if err := fs.Parse(args); err != nil {
+		return opt, err
 	}
+	opt.paths = fs.Args()
 
-	// Visit reports every flag given, so an explicit --season 0 is told apart
-	// from the default and a negative season is rejected instead of ignored.
-	seasonGiven := false
-	fs.Visit(func(f *flag.Flag) {
-		if f.Name == "season" || f.Name == "s" {
-			seasonGiven = true
+	// Changed reports an explicit --season, so an explicit --season 0 is told
+	// apart from the default and a negative season is rejected instead of
+	// ignored.
+	if fs.Changed("season") {
+		if opt.season < 0 {
+			return opt, fmt.Errorf("invalid season %d: must be zero or positive", opt.season)
 		}
-	})
-	if seasonGiven {
-		if season < 0 {
-			return opt, fmt.Errorf("invalid season %d: must be zero or positive", season)
-		}
-		opt.season = season
 		opt.seasonSet = true
 	}
 	if opt.movies && opt.seasonSet {

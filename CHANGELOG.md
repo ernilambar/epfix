@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+- Added: Clustered short flags such as `-am`
+- Changed: Long flags require two dashes (`--title`, not `-title`)
+
 ## 0.1.3 - 2026-11-24
 - Added: Short flags for arguments
 - Added: Multi-episode ranges such as `S01E01-E03` and `1x01-02`

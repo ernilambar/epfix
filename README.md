@@ -58,6 +58,10 @@ epfix --movies --apply ~/"Movies/Inception (2010) [720p] [BluRay] [YTS.MX]"
 | `-V` | `--version` | Print the version |
 | `-h` | `--help` | Print help |
 
+Short flags can be clustered, for example `epfix -am ~/Downloads/Movies` is
+the same as `epfix --apply --movies ~/Downloads/Movies`. Run without `-a` first
+to preview the plan. Long flags need two dashes: `--title`, not `-title`.
+
 See `epfix --help` for all flags. Exit codes: `0` ok, `1` conflict or rename
 failure, `2` usage error.
 

@@ -1,7 +1,8 @@
 # Contributing
 
-epfix is a standard-library-only Go CLI: one `main` package in the repository
-root, no subpackages, no third-party modules.
+epfix is a Go CLI: one `main` package in the repository root, no subpackages.
+Its only third-party dependency is `github.com/spf13/pflag`, which parses
+POSIX/GNU-style flags and allows clustered short flags such as `-am`.
 
 ## Requirements
 

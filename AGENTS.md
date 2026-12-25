@@ -10,13 +10,14 @@ becomes `Season 04`. Renames:
 `Show.S04E01.1080p.mkv` → `Show - S04E01.mkv`,
 `Movie.2026.1080p.mkv` → `Movie (2026).mkv`,
 `Movie (2026) [1080p]/` → `Movie (2026)/`. It prints a plan by default and
-renames only with `--apply`. Standard library only, one `main` package in the
-repository root.
+renames only with `--apply`. Standard library plus `github.com/spf13/pflag`
+for flag parsing, one `main` package in the repository root.
 
 ## Setup
 
-Go 1.27 or newer (`go.mod`). No third-party modules, no environment variables,
-no config files, no network access.
+Go 1.27 or newer (`go.mod`). The only third-party module is
+`github.com/spf13/pflag`; no environment variables, no config files, no
+network access.
 
 ```sh
 go mod download
@@ -75,8 +76,13 @@ hard-code a version in `main.go`, `README.md`, or a badge: the tag and the
    to the golden tables first. Do not harden against hypothetical inputs. The
    data-safety rules below (plan first, abort on conflict, staged renames,
    never overwrite) are not hypothetical and stay.
-1. **Standard library only.** Do not add dependencies, subpackages, or new
-   directories; new code belongs in `main.go`, `plan.go`, or `apply.go`.
+1. **Standard library plus `pflag`.** The only dependency is
+   `github.com/spf13/pflag`, used by `parseOptions` for POSIX/GNU-style flags
+   with clustered short flags (`-am`). Do not add other dependencies,
+   subpackages, or new directories; new code belongs in `main.go`, `plan.go`,
+   or `apply.go`. Declare each flag with the `*P` helpers (long name plus a
+   single-letter shorthand); pflag parses flags interspersed with paths and
+   treats a bare `--` as the terminator.
 2. **Planning is read-only.** `planDir`, `planPaths`, `planMovieFolders`,
    `planShowFolders`, `detect`, `detectMovie`, `detectShowSeason`,
    `renderEpisode`, and `renderMovie` must never touch the filesystem. Only

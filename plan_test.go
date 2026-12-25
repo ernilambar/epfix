@@ -667,6 +667,17 @@ func TestParseOptions(t *testing.T) {
 				t.Fatalf("got %+v", o)
 			}
 		}},
+		{name: "clustered short flags", args: []string{"-am"}, check: func(t *testing.T, o options) {
+			if !o.apply || !o.movies {
+				t.Fatalf("got %+v", o)
+			}
+		}},
+		{name: "clustered short flags with value", args: []string{"-amt", "Show", "dir"}, check: func(t *testing.T, o options) {
+			if !o.apply || !o.movies || o.title != "Show" || strings.Join(o.paths, "|") != "dir" {
+				t.Fatalf("got %+v", o)
+			}
+		}},
+		{name: "single-dash long flag", args: []string{"-apply"}, wantErr: true},
 		{name: "short negative season", args: []string{"-s", "-1"}, wantErr: true},
 		{name: "season zero", args: []string{"--season", "0"}, check: func(t *testing.T, o options) {
 			if !o.seasonSet || o.season != 0 {
