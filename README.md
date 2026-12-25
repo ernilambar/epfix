@@ -47,6 +47,17 @@ epfix --movies --apply ~/"Movies/Inception (2010) [720p] [BluRay] [YTS.MX]"
 - Any conflict aborts before a file moves. There is no undo: review the plan
   before `--apply`.
 
+### Options
+
+| Short | Long | Description |
+| ----- | ---- | ----------- |
+| `-a` | `--apply` | Rename files (default: print the plan) |
+| `-m` | `--movies` | Rename movies instead of TV episodes |
+| `-t` | `--title` | Force the title (series name, or movie title with `--movies`) |
+| `-s` | `--season` | Force the season number, zero or positive (TV mode) |
+| `-V` | `--version` | Print the version |
+| `-h` | `--help` | Print help |
+
 See `epfix --help` for all flags. Exit codes: `0` ok, `1` conflict or rename
 failure, `2` usage error.
 
