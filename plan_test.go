@@ -80,6 +80,10 @@ func TestGoldenNames(t *testing.T) {
 		{name: "x form range", file: "Show.1x01-02.HDTV.mkv", want: "Show - S01E01E02.mkv"},
 		{name: "x form repeated range", file: "Show.1x01-1x02.HDTV.mkv", want: "Show - S01E01E02.mkv"},
 		{name: "x form dot list", file: "Show.1x01.1x02.HDTV.mkv", want: "Show - S01E01E02.mkv"},
+		{name: "sample skipped", file: "Show.S01E01.1080p.WEB-sample.mkv", want: ""},
+		{name: "sample in show title", file: "The.Sample.Show.S01E01.1080p.mkv", want: "The Sample Show - S01E01.mkv"},
+		{name: "site prefix", file: "www.TamilBlasters.xyz - Panchayat S01E01 1080p.mkv", want: "Panchayat - S01E01.mkv"},
+		{name: "dotted title is not a site", file: "Love.Me - S01E01.1080p.mkv", want: "Love Me - S01E01.mkv"},
 		{name: "x form season change skipped", file: "Show.1x10-2x01.mkv", want: ""},
 	}
 	for _, tt := range tests {
@@ -358,6 +362,11 @@ func TestGoldenMovieNames(t *testing.T) {
 		{
 			name:  "episode words",
 			files: []string{"Show.Ep.12.720p.mkv"},
+		},
+		{
+			name:  "digit titles with a year",
+			files: []string{"1408.2007.720p.mkv", "21 (2008) [1080p].mkv", "300.2006.1080p.BluRay.mkv", "9.2009.1080p.mkv"},
+			want:  []string{"1408 (2007).mkv", "21 (2008).mkv", "300 (2006).mkv", "9 (2009).mkv"},
 		},
 		{
 			name:  "digits only",

@@ -3,6 +3,9 @@
 ## Unreleased
 - Added: Clustered short flags such as `-am`
 - Changed: Long flags require two dashes (`--title`, not `-title`)
+- Fixed: A TV sample file blocked the whole run
+- Fixed: Movies with all-digit titles such as `300` were skipped
+- Fixed: Release-site tags were kept in TV names
 
 ## 0.1.3 - 2026-11-24
 - Added: Short flags for arguments

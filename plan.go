@@ -82,7 +82,10 @@ var (
 	// movieExtraRe marks a sample or trailer, which would otherwise take the
 	// movie's own name and collide with it.
 	movieExtraRe = regexp.MustCompile(`(?i)\b(?:sample|trailer)\b`)
-	emptyPairRe  = regexp.MustCompile(`\s*(?:\(\s*\)|\[\s*\])`)
+	// episodeSampleRe marks a sample clip, matched only after the episode marker
+	// so a show title may contain the word.
+	episodeSampleRe = regexp.MustCompile(`(?i)\bsample\b`)
+	emptyPairRe     = regexp.MustCompile(`\s*(?:\(\s*\)|\[\s*\])`)
 )
 
 // strongTokens start release metadata in a movie name; the first one after the
@@ -270,7 +273,7 @@ func detectMovie(stem string, maxYear int) (movieInfo, bool) {
 	if year == 0 {
 		title = peelWeakTokens(title)
 	}
-	if title == "" || !movieTitleOK(title, maxYear) {
+	if title == "" || !movieTitleOK(title, year, maxYear) {
 		return movieInfo{}, false
 	}
 	return movieInfo{title: title, year: year}, true
@@ -356,17 +359,18 @@ func peelWeakTokens(title string) string {
 }
 
 // movieTitleOK rejects titles that look like episode or season fragments
-// rather than movie names.
-func movieTitleOK(title string, maxYear int) bool {
+// rather than movie names. year is the release year, 0 when there is none.
+func movieTitleOK(title string, year, maxYear int) bool {
 	if movieSeasonRe.MatchString(title) || movieEpisodeRe.MatchString(title) || movieAnimeRe.MatchString(title) {
 		return false
 	}
 	if hasLetter(title) {
 		return true
 	}
-	// All digits: only a year can stand alone as a title ("1917", "2012").
-	year, err := strconv.Atoi(title)
-	return err == nil && year >= 1900 && year <= maxYear
+	// All digits: a release year vouches for any number ("300", "1408");
+	// without one, only a year can stand alone as a title ("1917", "2012").
+	n, err := strconv.Atoi(title)
+	return err == nil && (year > 0 || n >= 1900 && n <= maxYear)
 }
 
 func hasLetter(s string) bool {
@@ -381,7 +385,12 @@ func hasLetter(s string) bool {
 // normalizeShow turns release-name punctuation into a readable show name.
 // Trailing and leading separators are trimmed so rendering is idempotent:
 // "Show Name - S04E01.mkv" must not become "Show Name - - S04E01.mkv".
+// A leading site tag is dropped unless it is the whole text: "Love.Me -" is a
+// title, not a site.
 func normalizeShow(s string) string {
+	if rest := siteTagRe.ReplaceAllString(s, ""); hasTitleText(rest) {
+		s = rest
+	}
 	s = strings.NewReplacer(".", " ", "_", " ").Replace(s)
 	s = spaceRe.ReplaceAllString(s, " ")
 	return strings.Trim(s, " -")
@@ -664,6 +673,9 @@ func planDir(dir string, names map[string]bool, o options) (dirPlan, error) {
 		case isEpisode:
 			if info.episodes == nil {
 				continue // an unsafe marker is skipped, never truncated
+			}
+			if episodeSampleRe.MatchString(v.stem[len(info.show):]) {
+				continue // a sample would collide with its own episode
 			}
 			show := o.title
 			if show == "" {
