@@ -2,10 +2,10 @@
 
 Fix episode and movie names in place. No API, no network.
 
-[![Latest release](https://img.shields.io/github/v/release/ernilambar/epfix?style=flat&logo=github&label=release&color=007ec6)](https://github.com/ernilambar/epfix/releases/latest)
-[![CI](https://img.shields.io/github/actions/workflow/status/ernilambar/epfix/lint.yml?branch=main&style=flat&logo=github&label=CI)](https://github.com/ernilambar/epfix/actions/workflows/lint.yml)
-[![macOS 15 or later, Apple Silicon](https://img.shields.io/badge/macOS%2015%2B-Apple%20Silicon-007ec6?style=flat&logo=apple)](#install)
-[![License](https://img.shields.io/github/license/ernilambar/epfix?style=flat&label=License&color=007ec6)](LICENSE)
+[![Latest release](https://img.shields.io/github/v/release/ernilambar/epfix?label=release&color=blue)](https://github.com/ernilambar/epfix/releases/latest)
+[![CI status](https://img.shields.io/github/actions/workflow/status/ernilambar/epfix/lint.yml?branch=main&label=CI)](https://github.com/ernilambar/epfix/actions/workflows/lint.yml)
+[![Supported platforms](https://img.shields.io/badge/platform-macOS%2015%2B-blue?logo=apple)](#install)
+[![License](https://img.shields.io/github/license/ernilambar/epfix?label=license&color=blue)](LICENSE)
 
 Renames release names to library names. Prints a plan by default; `--apply`
 renames.
