@@ -49,14 +49,14 @@ epfix --movies --apply ~/"Movies/Inception (2010) [720p] [BluRay] [YTS.MX]"
 
 ### Options
 
-| Short | Long | Description |
-| ----- | ---- | ----------- |
-| `-a` | `--apply` | Rename files (default: print the plan) |
-| `-m` | `--movies` | Rename movies instead of TV episodes |
-| `-t` | `--title` | Force the title (series name, or movie title with `--movies`) |
-| `-s` | `--season` | Force the season number, zero or positive (TV mode) |
-| `-V` | `--version` | Print the version |
-| `-h` | `--help` | Print help |
+| Short | Long        | Description                                                   |
+| ----- | ----------- | ------------------------------------------------------------- |
+| `-a`  | `--apply`   | Rename files (default: print the plan)                        |
+| `-m`  | `--movies`  | Rename movies instead of TV episodes                          |
+| `-t`  | `--title`   | Force the title (series name, or movie title with `--movies`) |
+| `-s`  | `--season`  | Force the season number, zero or positive (TV mode)           |
+| `-V`  | `--version` | Print the version                                             |
+| `-h`  | `--help`    | Print help                                                    |
 
 Short flags can be clustered, for example `epfix -am ~/Downloads/Movies` is
 the same as `epfix --apply --movies ~/Downloads/Movies`. Run without `-a` first

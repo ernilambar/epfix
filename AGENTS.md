@@ -31,6 +31,7 @@ go build -ldflags '-macos 15.0' -o epfix .  # build
 go test ./...                              # test
 go vet ./...                               # lint
 gofmt -w .                                 # format
+npx prettier@3 --write "**/*.md"             # format Markdown after edits
 go test -run='^$' ./...                    # typecheck (compiles package and tests)
 go test -run TestGoldenNames -v ./...      # focused: the golden name table
 go test -run TestGoldenMovieNames -v ./... # focused: the movie golden table
@@ -59,7 +60,7 @@ git tag supplies the release version (`-X main.version=${GITHUB_REF_NAME#v}` in
 `release.yml`). Cutting a release touches two files:
 
 1. `CHANGELOG.md` — add `## X.Y.Z - YYYY-MM-DD` plus bullets at the top,
-  validate with `npx @nilambar/flatlog@3.3.0 validate`.
+   validate with `npx @nilambar/flatlog@3.4.0 validate`.
 2. The tag — a `vX.Y.Z` tag builds and publishes `epfix-darwin-arm64`.
 
 The user commits, tags, and pushes. Never run `git commit`, `git tag`, or
@@ -136,6 +137,7 @@ gofmt -l .
 go vet ./...
 go test ./...
 go build -ldflags '-macos 15.0' -o /tmp/epfix-check .
+npx prettier@3 --check "**/*.md"
 ```
 
 Report the commands you ran. Do not claim completion if any step fails; fix the
